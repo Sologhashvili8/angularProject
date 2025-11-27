@@ -3,20 +3,25 @@
     <img src="logo.png" alt="Logo" class="logo" (click)="goHome()" />
   </div>
 
-  
-
   <div class="rightcomps">
+    <!-- Cart -->
     <div class="cart-icon" (click)="goToCart()">
-    <i class="fa-solid fa-cart-arrow-down fa-sm"></i>
-    <span class="cart-count" *ngIf="cartCount > 0">{{ cartCount }}</span>
-  </div>
+      <i class="fa-solid fa-cart-arrow-down fa-sm"></i>
+      <span class="cart-count" *ngIf="cartCount > 0">{{ cartCount }}</span>
+    </div>
 
+    <!-- Login / Register / Logout -->
     <div class="right">
       <ng-container *ngIf="!isLoggedIn">
         <a (click)="login()">Login</a> | 
         <a (click)="goToRegister()">Register</a>
       </ng-container>
+      <ng-container *ngIf="isLoggedIn">
+        <button (click)="logout()">Log Out</button>
+      </ng-container>
     </div>
+
+    <!-- User Avatar -->
     <div class="right-right">
       <div class="user-avatar"
         [ngStyle]="{'background-image': userAvatar ? 'url(' + userAvatar + ')' : ''}" 

@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { AuthService } from '../services/auth.services';
 
 @Component({
   selector: 'app-login',
@@ -16,7 +17,7 @@ export class LoginComponent {
   isSubmitting = false;
   errorMessage = '';
 
-  constructor(private fb: FormBuilder, private http: HttpClient, private router: Router) {
+  constructor(private fb: FormBuilder, private http: HttpClient, private router: Router, private authService: AuthService) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
@@ -24,26 +25,29 @@ export class LoginComponent {
   }
 
   submit() {
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      return;
-    }
-
-    this.isSubmitting = true;
-    this.errorMessage = '';
-
-    this.http.post('https://api.everrest.educata.dev/auth/sign_in', this.loginForm.value)
-      .subscribe({
-        next: (res: any) => {
-          localStorage.setItem('access_token', res.access_token);
-          localStorage.setItem('refresh_token', res.refresh_token);
-          this.router.navigate(['/home']);
-        },
-        error: (err: any) => {
-          this.errorMessage = err.error?.message || 'Login failed';
-          this.isSubmitting = false;
-        },
-        complete: () => this.isSubmitting = false
-      });
+  if (this.loginForm.invalid) {
+    this.loginForm.markAllAsTouched();
+    return;
   }
+
+  this.isSubmitting = true;
+  this.errorMessage = '';
+
+  this.http.post('https://api.everrest.educata.dev/auth/sign_in', this.loginForm.value, {
+  headers: { 'Content-Type': 'application/json' }
+}).subscribe({
+  next: (res: any) => {
+    this.authService.login(res.access_token, res.refresh_token);
+    this.router.navigate(['/home']);
+  },
+  error: (err) => {
+    this.errorMessage = err.error?.message || 'Login failed';
+    this.isSubmitting = false;
+  },
+  complete: () => this.isSubmitting = false
+});
+
+}
+
+
 }
